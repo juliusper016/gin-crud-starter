@@ -13,7 +13,6 @@ import (
 	"gin-crud-starter/internal/cache"
 	"gin-crud-starter/internal/config"
 	"gin-crud-starter/internal/database"
-	"gin-crud-starter/internal/product"
 	"gin-crud-starter/internal/product/handler"
 	"gin-crud-starter/internal/product/repository"
 	"gin-crud-starter/internal/product/service"
@@ -28,6 +27,10 @@ func main() {
 	}
 
 	// Connect to PostgreSQL through GORM.
+	if err := database.RunMigrations(cfg); err != nil {
+		log.Fatalf("run database migrations: %v", err)
+	}
+
 	db, err := database.ConnectPostgres(cfg)
 	if err != nil {
 		log.Fatalf("connect PostgreSQL: %v", err)
@@ -40,9 +43,9 @@ func main() {
 	defer sqlDB.Close()
 
 	// For this starter, GORM creates the products table from the model.
-	if err := db.AutoMigrate(&product.Product{}); err != nil {
-		log.Fatalf("migrate database: %v", err)
-	}
+	// if err := db.AutoMigrate(&product.Product{}); err != nil {
+	// 	log.Fatalf("migrate database: %v", err)
+	// }
 
 	startupCtx, cancelStartup := context.WithTimeout(
 		context.Background(),
